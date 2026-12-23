@@ -8,7 +8,7 @@ import { ChoixMorpho } from '../components/Correction'
 import { Dossier } from '../components/Dossier'
 import { Attente, date, Galerie, nb, Statut, useDonnees, useOutils } from '../components/ui'
 import { aller } from '../router'
-import { resultatDe } from '../domain/correction'
+import { libelleEcarts, resultatDe } from '../domain/correction'
 
 export function PageCas({ id, user }: { id: string; user: User }) {
   const estAdmin = user.role === 'admin'
@@ -39,7 +39,7 @@ export function PageCas({ id, user }: { id: string; user: User }) {
   if (ouverte) return <>{tete}<Lire key={ouverte.id} cas={cas} normes={normes} depart={ouverte} user={user} /></>
   return (
     <>{tete}
-      {!!faites.length && <section><h2>{estAdmin ? 'Lectures rendues' : 'Mes lectures de cette lame'}</h2><ul className="liste">{faites.map(l => { const u = v.users.find(x => x.id === l.userId); return <li key={l.id}><a href={`#lecture-${l.id}`}><span><b>{u ? `${u.prenom} ${u.nom}` : date(l.rendu)}</b><small>{u && date(l.rendu) + ' · '}score {resultatDe(l)?.score}</small></span><Statut l={l} /></a></li> })}</ul></section>}
+      {!!faites.length && <section><h2>{estAdmin ? 'Lectures rendues' : 'Mes lectures de cette lame'}</h2><ul className="liste">{faites.map(l => { const u = v.users.find(x => x.id === l.userId); return <li key={l.id}><a href={`#lecture-${l.id}`}><span><b>{u ? `${u.prenom} ${u.nom}` : date(l.rendu)}</b><small>{u && date(l.rendu) + ' · '}{libelleEcarts(resultatDe(l)!.nbEcarts)}</small></span><Statut l={l} /></a></li> })}</ul></section>}
       <Dossier cas={cas} normes={normes} />
       {ref && <section className="corrige"><h2>Corrigé, invisible pour les formés avant leur rendu</h2>
         <h3>{ref.diagnostic || 'Diagnostic non renseigné'}</h3>

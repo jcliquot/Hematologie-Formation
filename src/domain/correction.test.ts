@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corriger, reussie, tolerance, toleranceNrbc } from './correction'
+import { corriger, tolerance, toleranceNrbc, validee } from './correction'
 import type { Corrige, Lecture } from './types'
 
 describe('tolérance', () => {
@@ -25,25 +25,26 @@ const ref: Corrige = { diagnostic: '', formule: { pnn: 58, lympho: 30, mono: 8, 
 const rendu = (p: Partial<Lecture>): Lecture => ({ id: '1', casId: 'c', userId: 'u', statut: 'rendu', comptes: {}, nrbc: 0, morpho: [], conclusion: '', debut: '', corrige: ref, ...p })
 
 describe('correction', () => {
-  it('donne 100 à une lecture conforme', () => {
+  it('ne trouve aucun écart dans une lecture conforme', () => {
     const r = corriger({ comptes: { pnn: 60, lympho: 28, mono: 7, eo: 2, blaste: 3 }, nrbc: 0, morpho: ['auer', 'blastose'] }, ref)
-    expect(r.score).toBe(100); expect(r.critiques).toEqual([])
+    expect(r.nbEcarts).toBe(0); expect(r.critiques).toEqual([])
   })
-  it('signale des blastes manqués et refuse la réussite malgré le score', () => {
+  it('signale des blastes manqués', () => {
     const l = rendu({ comptes: { pnn: 60, lympho: 29, mono: 9, eo: 2 }, morpho: ['auer', 'blastose'] })
-    expect(corriger(l, ref).score).toBeGreaterThan(70)
+    expect(corriger(l, ref).nbEcarts).toBe(1)
     expect(corriger(l, ref).critiques[0]).toMatchObject({ id: 'blaste', sens: 'manquée' })
-    expect(reussie(l)).toBe(false)
   })
   it('signale des blastes comptés à tort même dans les limites statistiques', () => {
     const r = corriger({ comptes: { pnn: 69, lympho: 30, blaste: 1 }, nrbc: 0, morpho: [] }, { formule: { pnn: 70, lympho: 30 }, nrbc: 0, morpho: [] })
     expect(r.critiques[0].sens).toBe('à tort')
     expect(r.lignes.find(l => l.id === 'blaste')!.ok).toBe(false)
   })
-  it("fait primer l'avis de l'admin", () => {
+  it("ne valide une lecture que sur avis de l'admin", () => {
     const avis = (verdict: 'valide' | 'a_refaire') => ({ verdict, commentaire: '', par: '', le: '' })
-    expect(reussie(rendu({ avis: avis('valide') }))).toBe(true)
-    expect(reussie(rendu({ comptes: { pnn: 60, lympho: 28, mono: 7, eo: 2, blaste: 3 }, morpho: ['auer', 'blastose'], avis: avis('a_refaire') }))).toBe(false)
+    const conforme = { comptes: { pnn: 60, lympho: 28, mono: 7, eo: 2, blaste: 3 }, morpho: ['auer', 'blastose'] }
+    expect(validee(rendu(conforme))).toBe(false)
+    expect(validee(rendu({ avis: avis('valide') }))).toBe(true)
+    expect(validee(rendu({ ...conforme, avis: avis('a_refaire') }))).toBe(false)
   })
-  it('ne valide pas un comptage vide', () => expect(corriger({ comptes: {}, nrbc: 0, morpho: [] }, ref).score).toBe(0))
+  it('compte en écart un comptage vide', () => expect(corriger({ comptes: {}, nrbc: 0, morpho: [] }, ref).lignes.every(l => !l.ok)).toBe(true))
 })

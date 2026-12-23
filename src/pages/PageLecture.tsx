@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { repo } from '../data/repo'
 import type { User } from '../domain/types'
-import { resultatDe } from '../domain/correction'
+import { libelleEcarts, resultatDe } from '../domain/correction'
 import { FormuleComparee, MorphoComparee } from '../components/Correction'
 import { Attente, date, duree, Galerie, Statut, useDonnees, useOutils } from '../components/ui'
 
@@ -25,11 +25,10 @@ export function PageLecture({ id, user }: { id: string; user: User }) {
     <>
       <p className="fil"><a href={`#cas-${l.casId}`}>{cas ? `Lame ${cas.lame} · ${cas.titre}` : 'Cas'}</a></p>
       <section className="bilan">
-        <p className="grand"><b>{r.score}</b><span> / 100</span></p>
         <div><h1>{c.diagnostic || 'Correction'}</h1><p>{estAdmin && auteur && <><a href={`#formes-${auteur.id}`}>{auteur.prenom} {auteur.nom}</a> · </>}{date(l.rendu)}{duree(l) && ` · ${duree(l)}`} · {r.n} cellules{v.n > 1 && ` · relecture n° ${v.n - 1}, corrigé déjà vu`}</p>
-          <p><Statut l={l} /> <small>Formule {Math.round(r.scoreFormule)} (60 %) · morphologie {Math.round(r.scoreMorpho)} (40 %)</small></p></div>
+          <p><Statut l={l} /> <small>Formule : {libelleEcarts(r.lignes.filter(x => !x.ok).length)} · morphologie : {libelleEcarts(r.manquees.length + r.enTrop.length)}</small></p></div>
       </section>
-      {!!r.critiques.length && <p className="alerte" role="alert"><b>Erreur critique.</b> {r.critiques.map(x => x.sens === 'manquée' ? `${x.nom} présents sur la lame et non comptés` : `${x.nom} comptés alors que la référence n'en contient pas`).join('. ')}. La lecture ne peut pas être réussie sans validation du responsable.</p>}
+      {!!r.critiques.length && <p className="alerte" role="alert"><b>Erreur critique.</b> {r.critiques.map(x => x.sens === 'manquée' ? `${x.nom} présents sur la lame et non comptés` : `${x.nom} comptés alors que la référence n'en contient pas`).join('. ')}. À reprendre avec le responsable de formation.</p>}
       {l.avis && <section className="avis"><h2>Avis de {l.avis.par}, {date(l.avis.le)}</h2><p className="texte">{l.avis.commentaire || 'Aucun commentaire.'}</p></section>}
       <section><h2>Formule leucocytaire</h2><FormuleComparee r={r} qui={estAdmin ? 'Lecture du formé' : 'Votre lecture'} /></section>
       <section><h2>Morphologie</h2><MorphoComparee r={r} /></section>
@@ -38,7 +37,7 @@ export function PageLecture({ id, user }: { id: string; user: User }) {
       {!!ref?.photos.length && <section><h2>Photos de la lame</h2><Galerie images={ref.photos} /></section>}
       {estAdmin ? <section className="relecture"><h2>{l.avis ? 'Modifier votre avis' : 'Votre avis'}</h2>
         <label className="champ-f"><span>Commentaire pour le formé</span><textarea id="avis" rows={4} value={texte ?? l.avis?.commentaire ?? ''} onChange={e => setTexte(e.target.value)} /></label>
-        <div className="actions"><button onClick={() => avis('valide')}>Valider la lecture</button><button className="second" onClick={() => avis('a_refaire')}>Demander de refaire</button><small>Votre avis remplace le résultat automatique.</small></div></section>
+        <div className="actions"><button onClick={() => avis('valide')}>Valider la lecture</button><button className="second" onClick={() => avis('a_refaire')}>Demander de refaire</button><small>Votre avis seul décide si le cas est validé.</small></div></section>
         : cas?.statut === 'publie' && <div className="actions"><a className="bouton second" href={`#cas-${l.casId}`}>Revenir au cas pour relire la lame</a></div>}
     </>
   )

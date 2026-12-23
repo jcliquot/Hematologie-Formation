@@ -128,8 +128,8 @@ export async function semer(poserMdp: (id: string, mdp: string) => Promise<void>
   for (const f of FICHES) await ecrire('fiches', f)
   const echeance = new Date(); echeance.setDate(echeance.getDate() + 45)
   const P: Parcours[] = [
-    { id: 'p1', titre: 'Prise de poste en hématologie', description: 'Les aspects courants à maîtriser avant la lecture autonome.', casIds: ['c1', 'c2', 'c3'], seuil: 70, limite: echeance.toLocaleDateString('sv-SE'), userIds: [], groupes: ['Nouveaux arrivants', 'Internes'] },
-    { id: 'p2', titre: 'Urgences cytologiques', description: 'Les frottis qui imposent un appel immédiat au clinicien.', casIds: ['c4', 'c5'], seuil: 80, limite: '', userIds: [], groupes: ['Internes'] },
+    { id: 'p1', titre: 'Prise de poste en hématologie', description: 'Les aspects courants à maîtriser avant la lecture autonome.', casIds: ['c1', 'c2', 'c3'], limite: echeance.toLocaleDateString('sv-SE'), userIds: [], groupes: ['Nouveaux arrivants', 'Internes'] },
+    { id: 'p2', titre: 'Urgences cytologiques', description: 'Les frottis qui imposent un appel immédiat au clinicien.', casIds: ['c4', 'c5'], limite: '', userIds: [], groupes: ['Internes'] },
   ]
   for (const p of P) await ecrire('parcours', p)
 

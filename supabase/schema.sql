@@ -42,7 +42,7 @@ create index lectures_user on public.lectures (user_id);
 create table public.parcours (
   id uuid primary key default gen_random_uuid(),
   titre text not null, description text not null default '', cas_ids uuid[] not null default '{}',
-  seuil int not null default 70 check (seuil between 0 and 100), limite date,
+  limite date,
   user_ids uuid[] not null default '{}', groupes text[] not null default '{}'
 );
 create table public.attestations (

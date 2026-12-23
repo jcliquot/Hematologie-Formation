@@ -30,11 +30,13 @@ Comptes de démonstration (mot de passe `demo`) : `admin`, `camille`, `hugo`, `i
 
 À faire valider par le responsable de formation (`src/domain/correction.ts`).
 
-- **Formule, 60 % du score** : part des cellules dont le pourcentage est dans l'intervalle de confiance à 95 % (Clopper-Pearson, principe des tables de Rümke) autour de la référence, selon le nombre de cellules comptées. La référence est considérée comme exacte.
+Il n'y a pas de note. Le formé voit ses écarts, et seul l'avis de l'administrateur valide un cas ou demande de le refaire.
+
+- **Formule** : une cellule est conforme si son pourcentage est dans l'intervalle de confiance à 95 % (Clopper-Pearson, principe des tables de Rümke) autour de la référence, selon le nombre de cellules comptées. La référence est considérée comme exacte.
 - **Érythroblastes** : comptés hors formule, pour 100 leucocytes, avec une tolérance de Poisson.
-- **Morphologie, 40 %** : anomalies reconnues, rapportées aux anomalies attendues et à celles signalées à tort.
-- **Erreur critique** : blastes, promyélocytes ou cellules lymphoïdes anormales manqués ou comptés à tort. La lecture n'est alors pas réussie, quel que soit le score.
-- La conclusion n'est pas notée automatiquement. L'avis de l'administrateur remplace toujours le résultat automatique.
+- **Morphologie** : anomalies reconnues, manquées et signalées à tort.
+- **Erreur critique** : blastes, promyélocytes ou cellules lymphoïdes anormales manqués ou comptés à tort. Elle est signalée en tête de correction et dans les lectures à relire.
+- La conclusion n'est pas notée automatiquement.
 
 ## Limites de cette version
 

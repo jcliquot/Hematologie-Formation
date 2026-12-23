@@ -81,7 +81,6 @@ export interface Parcours {
   titre: string
   description: string
   casIds: string[]
-  seuil: number
   limite: string
   userIds: string[]
   groupes: string[]

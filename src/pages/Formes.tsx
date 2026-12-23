@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { repo, uid } from '../data/repo'
 import { PROFILS, type Cas, type Lecture, type User } from '../domain/types'
-import { resultatDe, reussie } from '../domain/correction'
-import { moyenne, rendues } from '../domain/stats'
+import { libelleEcarts, resultatDe, validee } from '../domain/correction'
+import { nomMorpho } from '../domain/morphologie'
+import { rendues } from '../domain/stats'
 import { Attente, Champ2, date, Dialogue, Exporter, Statut, useDonnees, useOutils } from '../components/ui'
 import { Ecarts } from './Accueil'
 
@@ -11,9 +12,9 @@ export function exportCsv(users: User[], cas: Cas[], lectures: Lecture[]) {
   const cel = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"` }
   const lignes = rendues(lectures).map(l => {
     const u = users.find(x => x.id === l.userId), c = cas.find(x => x.id === l.casId), r = resultatDe(l)!
-    return [u?.nom, u?.prenom, u?.profil, u?.groupe, c?.lame, c?.titre, date(l.rendu), r.n, r.score, Math.round(r.scoreFormule), Math.round(r.scoreMorpho), r.critiques.map(x => `${x.nom} (${x.sens})`).join(', '), reussie(l) ? 'oui' : 'non', l.avis ? (l.avis.verdict === 'valide' ? 'Validé' : 'À refaire') : '', l.avis?.commentaire]
+    return [u?.nom, u?.prenom, u?.profil, u?.groupe, c?.lame, c?.titre, date(l.rendu), r.n, r.lignes.filter(x => !x.ok).map(x => x.nom).join(', '), r.manquees.map(nomMorpho).join(', '), r.enTrop.map(nomMorpho).join(', '), r.critiques.map(x => `${x.nom} (${x.sens})`).join(', '), l.avis ? (validee(l) ? 'Validé' : 'À refaire') : 'En attente', l.avis?.commentaire]
   })
-  const tete = ['Nom', 'Prénom', 'Profil', 'Groupe', 'Lame', 'Cas', 'Date', 'Cellules', 'Score', 'Formule', 'Morphologie', 'Erreurs critiques', 'Réussi', 'Avis', 'Commentaire']
+  const tete = ['Nom', 'Prénom', 'Profil', 'Groupe', 'Lame', 'Cas', 'Date', 'Cellules', 'Écarts de formule', 'Anomalies manquées', 'Anomalies à tort', 'Erreurs critiques', 'Avis', 'Commentaire']
   return '\uFEFF' + [tete, ...lignes].map(l => l.map(cel).join(';')).join('\r\n')
 }
 
@@ -65,9 +66,9 @@ export function FicheForme({ id }: { id: string }) {
   return <>
     <p className="fil"><a href="#formes">Tous les formés</a></p>
     <div className="titre"><div><h1>{v.u.prenom} {v.u.nom}</h1><p>{v.u.profil}{v.u.groupe && ` · ${v.u.groupe}`}</p></div>{!!faites.length && <Exporter nom={`resultats-${v.u.nom.toLowerCase()}.csv`} libelle="Exporter ses résultats (CSV)" contenu={() => exportCsv(v.users, v.cas, v.lectures)} />}</div>
-    <dl className="chiffres"><div><dt>Lectures rendues</dt><dd>{faites.length}</dd></div><div><dt>Score moyen</dt><dd>{moyenne(faites) ?? '–'}</dd></div><div><dt>Erreurs critiques</dt><dd>{faites.filter(l => resultatDe(l)?.critiques.length).length}</dd></div></dl>
+    <dl className="chiffres"><div><dt>Lectures rendues</dt><dd>{faites.length}</dd></div><div><dt>Lectures validées</dt><dd>{faites.filter(validee).length}</dd></div><div><dt>Erreurs critiques</dt><dd>{faites.filter(l => resultatDe(l)?.critiques.length).length}</dd></div></dl>
     {faites.length ? <>
-      <div className="deux"><section><h2>Score au fil des lectures</h2><ol className="colonnes">{chrono.map(l => { const s = resultatDe(l)!.score; return <li key={l.id}><a href={`#lecture-${l.id}`} title={`${cas(l.casId)?.titre ?? 'Cas'}, ${date(l.rendu)}`}><b>{s}</b><i style={{ height: `${Math.max(2, s * 1.3)}px` }} /><small>{cas(l.casId)?.lame ?? '–'}</small></a></li> })}</ol></section><section><h2>Cellules à retravailler</h2><Ecarts lectures={faites} /></section></div>
-      <section><h2>Toutes les lectures</h2><ul className="liste">{faites.map(l => <li key={l.id}><a href={`#lecture-${l.id}`}><span><b>{cas(l.casId)?.titre}</b><small>{cas(l.casId)?.lame} · {date(l.rendu)} · score {resultatDe(l)?.score}</small></span><Statut l={l} /></a></li>)}</ul></section></> : <p className="doux">Aucune lecture rendue pour le moment.</p>}
+      <div className="deux"><section><h2>Nombre d'écarts par lecture</h2><ol className="colonnes">{chrono.map(l => { const s = resultatDe(l)!.nbEcarts; return <li key={l.id}><a href={`#lecture-${l.id}`} title={`${cas(l.casId)?.titre ?? 'Cas'}, ${date(l.rendu)}`}><b>{s}</b><i style={{ height: `${Math.max(2, Math.min(130, s * 12))}px` }} /><small>{cas(l.casId)?.lame ?? '–'}</small></a></li> })}</ol></section><section><h2>Cellules à retravailler</h2><Ecarts lectures={faites} /></section></div>
+      <section><h2>Toutes les lectures</h2><ul className="liste">{faites.map(l => <li key={l.id}><a href={`#lecture-${l.id}`}><span><b>{cas(l.casId)?.titre}</b><small>{cas(l.casId)?.lame} · {date(l.rendu)} · {libelleEcarts(resultatDe(l)!.nbEcarts)}</small></span><Statut l={l} /></a></li>)}</ul></section></> : <p className="doux">Aucune lecture rendue pour le moment.</p>}
   </>
 }

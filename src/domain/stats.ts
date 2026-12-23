@@ -1,10 +1,9 @@
-import { reussie, resultatDe } from './correction'
+import { resultatDe, validee } from './correction'
 import type { Lecture, Parcours } from './types'
 
-export const moyenne = (l: Lecture[]) => { const s = l.map(resultatDe).filter(r => !!r); return s.length ? Math.round(s.reduce((t, r) => t + r.score, 0) / s.length) : undefined }
 export const rendues = (l: Lecture[]) => l.filter(x => x.statut === 'rendu')
-/** Cas du parcours réussis par un formé. */
-export const acquis = (p: Parcours, lectures: Lecture[], userId: string) => p.casIds.filter(c => lectures.some(l => l.userId === userId && l.casId === c && reussie(l, p.seuil)))
+/** Cas du parcours validés par l'admin pour un formé. */
+export const acquis = (p: Parcours, lectures: Lecture[], userId: string) => p.casIds.filter(c => lectures.some(l => l.userId === userId && l.casId === c && validee(l)))
 /** Part des lectures présentant un écart, par cellule. */
 export function ecartsParCellule(l: Lecture[]) {
   const m = new Map<string, { id: string; nom: string; ecarts: number; total: number }>()

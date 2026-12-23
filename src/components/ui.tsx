@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Img, Lecture } from '../domain/types'
-import { reussie } from '../domain/correction'
 
 /** Dans un cadre d'aperçu, impression et téléchargement sont bloqués par le navigateur. */
 export const ENCADRE = (() => { try { return window.self !== window.top } catch { return true } })()
@@ -70,10 +69,10 @@ export const date = (s?: string) => (s ? new Date(s.length === 10 ? s + 'T12:00'
 export const nb = (n: number, d = 1) => n.toLocaleString('fr-FR', { maximumFractionDigits: d })
 export const duree = (l: Lecture) => { const m = Math.round((+new Date(l.rendu!) - +new Date(l.debut)) / 60000); return m > 600 ? '' : m < 1 ? "moins d'une minute" : `${m} min` }
 
-export function Statut({ l, seuil }: { l: Lecture; seuil?: number }) {
+export function Statut({ l }: { l: Lecture }) {
   if (l.statut === 'en_cours') return <span className="etat">En cours</span>
   if (l.avis) return l.avis.verdict === 'valide' ? <span className="etat bon">✓ Validé</span> : <span className="etat mauvais">↻ À refaire</span>
-  return reussie(l, seuil) ? <span className="etat bon">✓ Réussi</span> : <span className="etat moyen">! À revoir</span>
+  return <span className="etat moyen">En attente d'avis</span>
 }
 export const Barre = ({ v, max, nom }: { v: number; max: number; nom: string }) =>
   <div className="barre" role="img" aria-label={`${nom} : ${v} sur ${max}`}><i style={{ width: `${max ? (v / max) * 100 : 0}%` }} /></div>

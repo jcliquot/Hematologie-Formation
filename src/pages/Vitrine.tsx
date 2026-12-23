@@ -13,7 +13,7 @@ const ETAPES = [
   ['Prendre la lame', 'Chaque cas porte le numéro de la lame à sortir de la boîte.'],
   ['Lire le dossier', 'Contexte clinique, numération, alarmes et graphiques de l’automate XN.'],
   ['Compter au microscope', 'Les yeux restent dans l’oculaire : chaque cellule a sa touche de clavier.'],
-  ['Comparer et progresser', 'Correction immédiate, puis avis du responsable de formation.'],
+  ['Comparer et progresser', 'Correction immédiate, puis validation par le responsable de formation.'],
 ]
 const RANG = [['pnn', 'Neutrophile'], ['eo', 'Éosinophile'], ['baso', 'Basophile'], ['mono', 'Monocyte'], ['lymphoR', 'Lymphocyte réactionnel'], ['promyelo', 'Promyélocyte'], ['blaste', 'Blaste'], ['ebl', 'Érythroblaste']]
 

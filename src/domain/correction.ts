@@ -60,16 +60,14 @@ export interface Ligne { id: string; nom: string; ref: number; obs: number; lo: 
 export interface Resultat {
   n: number
   lignes: Ligne[]
-  scoreFormule: number
   trouvees: string[]
   manquees: string[]
   enTrop: string[]
-  scoreMorpho: number
-  score: number
+  /** Écarts de formule, anomalies manquées et anomalies signalées à tort. Indicatif : ce n'est pas une note. */
+  nbEcarts: number
   /** Cellules critiques manquées ou signalées à tort. */
   critiques: { id: string; nom: string; sens: 'manquée' | 'à tort' }[]
 }
-export const POIDS_FORMULE = 0.6
 
 export function corriger(l: Pick<Lecture, 'comptes' | 'nrbc' | 'morpho'>, ref: Pick<Corrige, 'formule' | 'nrbc' | 'morpho'>): Resultat {
   const n = totalFormule(l.comptes)
@@ -91,22 +89,14 @@ export function corriger(l: Pick<Lecture, 'comptes' | 'nrbc' | 'morpho'>, ref: P
     const [lo, hi] = toleranceNrbc(ref.nrbc, n)
     lignes.push({ id: 'ebl', nom: nomCellule('ebl'), ref: ref.nrbc, obs, lo, hi, ok: n > 0 && obs >= lo && obs <= hi, nrbc: true })
   }
-  const scoreFormule = lignes.length && n ? (lignes.filter(x => x.ok).length / lignes.length) * 100 : 0
   const trouvees = ref.morpho.filter(m => l.morpho.includes(m))
   const manquees = ref.morpho.filter(m => !l.morpho.includes(m))
   const enTrop = l.morpho.filter(m => !ref.morpho.includes(m))
-  const denom = ref.morpho.length + enTrop.length
-  const scoreMorpho = denom ? (trouvees.length / denom) * 100 : 100
-  const score = Math.round(POIDS_FORMULE * scoreFormule + (1 - POIDS_FORMULE) * scoreMorpho)
-  return { n, lignes, scoreFormule, trouvees, manquees, enTrop, scoreMorpho, score, critiques }
+  const nbEcarts = lignes.filter(x => !x.ok).length + manquees.length + enTrop.length
+  return { n, lignes, trouvees, manquees, enTrop, nbEcarts, critiques }
 }
 
-export const SEUIL_DEFAUT = 70
 export const resultatDe = (l: Lecture) => (l.corrige ? corriger(l, l.corrige) : undefined)
-/** L'avis de l'admin l'emporte toujours sur la correction automatique. */
-export function reussie(l: Lecture, seuil = SEUIL_DEFAUT): boolean {
-  if (l.statut !== 'rendu') return false
-  if (l.avis) return l.avis.verdict === 'valide'
-  const r = resultatDe(l)
-  return !!r && r.score >= seuil && !r.critiques.length
-}
+/** La réussite dépend uniquement de l'avis de l'admin, jamais de la correction automatique. */
+export const validee = (l: Lecture) => l.statut === 'rendu' && l.avis?.verdict === 'valide'
+export const libelleEcarts = (n: number) => (n ? `${n} écart${n > 1 ? 's' : ''}` : 'aucun écart')
