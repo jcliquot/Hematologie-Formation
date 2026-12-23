@@ -16,7 +16,7 @@ import { Formes, FicheForme } from './pages/Formes'
 import { CompteurLibre, Compte, Reglages } from './pages/Divers'
 
 const NAV = {
-  admin: [['accueil', 'Tableau de bord'], ['cas', 'Cas'], ['formes', 'Formés'], ['parcours', 'Parcours'], ['atlas', 'Atlas'], ['compteur', 'Compteur'], ['reglages', 'Réglages']],
+  admin: [['accueil', 'Tableau de bord'], ['cas', 'Cas'], ['formes', 'Apprenants'], ['parcours', 'Parcours'], ['atlas', 'Atlas'], ['compteur', 'Compteur'], ['reglages', 'Réglages']],
   forme: [['accueil', 'Accueil'], ['cas', 'Cas'], ['parcours', 'Parcours'], ['atlas', 'Atlas'], ['compteur', 'Compteur']],
 } as const
 

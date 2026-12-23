@@ -30,15 +30,15 @@ export function PageLecture({ id, user }: { id: string; user: User }) {
       </section>
       {!!r.critiques.length && <p className="alerte" role="alert"><b>Erreur critique.</b> {r.critiques.map(x => x.sens === 'manquée' ? `${x.nom} présents sur la lame et non comptés` : `${x.nom} comptés alors que la référence n'en contient pas`).join('. ')}. À reprendre avec le responsable de formation.</p>}
       {l.avis && <section className="avis"><h2>Avis de {l.avis.par}, {date(l.avis.le)}</h2><p className="texte">{l.avis.commentaire || 'Aucun commentaire.'}</p></section>}
-      <section><h2>Formule leucocytaire</h2><FormuleComparee r={r} qui={estAdmin ? 'Lecture du formé' : 'Votre lecture'} /></section>
+      <section><h2>Formule leucocytaire</h2><FormuleComparee r={r} qui={estAdmin ? 'Lecture de l’apprenant' : 'Votre lecture'} /></section>
       <section><h2>Morphologie</h2><MorphoComparee r={r} /></section>
       {r.biologiste && <section><h2>À montrer au biologiste</h2><p className="decision"><span className={'etat ' + (r.biologiste.ok ? 'bon' : 'mauvais')}>{r.biologiste.ok ? '✓ Conforme' : '✕ Écart'}</span>
-        {estAdmin ? 'Décision du formé' : 'Votre décision'} : {r.biologiste.coche ? 'à montrer' : 'ne pas montrer'}. Attendu : {r.biologiste.attendu ? 'à montrer' : 'pas nécessaire'}.</p></section>}
-      <section className="deux"><div><h2>{estAdmin ? 'Conclusion du formé' : 'Votre conclusion'}</h2><p className="texte">{l.conclusion || 'Non renseignée.'}</p></div><div><h2>Conclusion de référence</h2><p className="texte">{c.conclusion}</p></div></section>
+        {estAdmin ? 'Décision de l’apprenant' : 'Votre décision'} : {r.biologiste.coche ? 'à montrer' : 'ne pas montrer'}. Attendu : {r.biologiste.attendu ? 'à montrer' : 'pas nécessaire'}.</p></section>}
+      <section className="deux"><div><h2>{estAdmin ? 'Conclusion de l’apprenant' : 'Votre conclusion'}</h2><p className="texte">{l.conclusion || 'Non renseignée.'}</p></div><div><h2>Conclusion de référence</h2><p className="texte">{c.conclusion}</p></div></section>
       {c.pointsCles && <section className="retenir"><h2>À retenir</h2><p className="texte">{c.pointsCles}</p></section>}
       {!!ref?.photos.length && <section><h2>Photos de la lame</h2><Galerie images={ref.photos} /></section>}
       {estAdmin ? <section className="relecture"><h2>{l.avis ? 'Modifier votre avis' : 'Votre avis'}</h2>
-        <label className="champ-f"><span>Commentaire pour le formé</span><textarea id="avis" rows={4} value={texte ?? l.avis?.commentaire ?? ''} onChange={e => setTexte(e.target.value)} /></label>
+        <label className="champ-f"><span>Commentaire pour l’apprenant</span><textarea id="avis" rows={4} value={texte ?? l.avis?.commentaire ?? ''} onChange={e => setTexte(e.target.value)} /></label>
         <div className="actions"><button onClick={() => avis('valide')}>Valider la lecture</button><button className="second" onClick={() => avis('a_refaire')}>Demander de refaire</button><small>Votre avis seul décide si le cas est validé.</small></div></section>
         : cas?.statut === 'publie' && <div className="actions"><a className="bouton second" href={`#cas-${l.casId}`}>Revenir au cas pour relire la lame</a></div>}
     </>

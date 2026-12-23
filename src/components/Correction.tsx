@@ -4,7 +4,7 @@ import type { Resultat } from '../domain/correction'
 import { Cellule } from './Cellule'
 import { nb } from './ui'
 
-/** Pour chaque cellule : zone acceptée, valeur de référence (trait) et lecture du formé (point). */
+/** Pour chaque cellule : zone acceptée, valeur de référence (trait) et lecture de l’apprenant (point). */
 export function FormuleComparee({ r, qui = 'Votre lecture' }: { r: Resultat; qui?: string }) {
   const max = Math.min(100, Math.ceil((Math.max(...r.lignes.flatMap(l => [l.obs, l.ref, l.nrbc ? Math.min(l.hi, 100) : l.hi]), 10) + 1) / 10) * 10)
   const x = (v: number) => `${(Math.min(v, max) / max) * 100}%`

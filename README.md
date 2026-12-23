@@ -1,6 +1,6 @@
 # Hématologie Formation
 
-Site de formation à la lecture des frottis sanguins : chaque cas clinique est relié à une lame physique, que le formé lit au microscope en comptant au clavier.
+Site de formation à la lecture des frottis sanguins : chaque cas clinique est relié à une lame physique, que l'apprenant lit au microscope en comptant au clavier.
 
 ## Lancer le site
 
@@ -19,23 +19,23 @@ Comptes de démonstration (mot de passe `demo`) : `admin`, `camille`, `hugo`, `i
 
 ## Contenu
 
-| Administrateur | Formé |
+| Administrateur | Apprenant |
 | --- | --- |
 | Création de cas : lame, clinique, valeurs et captures XN, corrigé, photos | Dossier, comptage, morphologie, conclusion, avec brouillon automatique |
 | Relecture : commentaire, validation ou demande de refaire | Correction immédiate, puis avis du responsable |
-| Suivi par formé, cellules mal reconnues, export CSV | Progression et cellules à retravailler |
+| Suivi par apprenant, cellules mal reconnues, export CSV | Progression et cellules à retravailler |
 | Comptes, groupes, parcours, attestations, atlas, valeurs usuelles | Parcours, attestations, atlas, compteur libre, touches personnalisables |
 
 ## Règles de correction
 
 À faire valider par le responsable de formation (`src/domain/correction.ts`).
 
-Il n'y a pas de note. Le formé voit ses écarts, et seul l'avis de l'administrateur valide un cas ou demande de le refaire.
+Il n'y a pas de note. L'apprenant voit ses écarts, et seul l'avis de l'administrateur valide un cas ou demande de le refaire.
 
 - **Formule** : une cellule est conforme si son pourcentage est dans l'intervalle de confiance à 95 % (Clopper-Pearson, principe des tables de Rümke) autour de la référence, selon le nombre de cellules comptées. La référence est considérée comme exacte.
 - **Érythroblastes** : comptés hors formule, pour 100 leucocytes, avec une tolérance de Poisson.
 - **Morphologie** : anomalies reconnues, manquées et signalées à tort.
-- **À montrer au biologiste** : la décision du formé est comparée à celle du corrigé. Une différence compte comme un écart.
+- **À montrer au biologiste** : la décision de l'apprenant est comparée à celle du corrigé. Une différence compte comme un écart.
 - **Comparaison avec l'XN** : affichée à la fin du comptage, à titre indicatif. NEUT regroupe neutrophiles et granulocytes immatures, comme sur l'automate (`src/domain/comparaisonXn.ts`).
 - **Erreur critique** : blastes, promyélocytes ou cellules lymphoïdes anormales manqués ou comptés à tort. Elle est signalée en tête de correction et dans les lectures à relire.
 - La conclusion n'est pas notée automatiquement.

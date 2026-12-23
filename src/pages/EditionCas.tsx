@@ -75,7 +75,7 @@ function Formulaire({ cas, corrige: ref0, lus, nouveau }: { cas: Cas; corrige: R
     <form className="edition" onSubmit={e => { e.preventDefault(); void enregistrer(c.statut) }}>
       <p className="fil"><a href={nouveau ? '#cas' : `#cas-${c.id}`}>{nouveau ? 'Tous les cas' : 'Retour au cas'}</a></p>
       <h1>{nouveau ? 'Nouveau cas' : `Modifier la lame ${cas.lame}`}</h1>
-      {lus && <p className="note">Des formés ont déjà rendu une lecture de ce cas. Leurs notes restent calculées avec l'ancien corrigé.</p>}
+      {lus && <p className="note">Des apprenants ont déjà rendu une lecture de ce cas. Leurs notes restent calculées avec l'ancien corrigé.</p>}
       <fieldset><legend>Lame et patient</legend>
         <div className="grille">
           <Champ2 label="Numéro de la lame" aide="Le même que sur la lame physique"><input id="c-lame" value={c.lame} onChange={e => maj({ lame: e.target.value })} /></Champ2>
@@ -85,7 +85,7 @@ function Formulaire({ cas, corrige: ref0, lus, nouveau }: { cas: Cas; corrige: R
           <Champ2 label="Âge"><Nombre id="c-age" v={c.age} set={n => maj({ age: Math.round(n ?? 0) })} /></Champ2>
           <Champ2 label="Unité d'âge"><select id="c-unite" value={c.ageUnite} onChange={e => maj({ ageUnite: e.target.value as Cas['ageUnite'] })}><option>ans</option><option>mois</option><option>jours</option></select></Champ2>
         </div>
-        <Champ2 label="Titre visible par les formés" aide="Restez neutre : le titre ne doit pas révéler le diagnostic"><input id="c-titre" value={c.titre} onChange={e => maj({ titre: e.target.value })} placeholder="Asthénie et règles abondantes" /></Champ2>
+        <Champ2 label="Titre visible par les apprenants" aide="Restez neutre : le titre ne doit pas révéler le diagnostic"><input id="c-titre" value={c.titre} onChange={e => maj({ titre: e.target.value })} placeholder="Asthénie et règles abondantes" /></Champ2>
         <Champ2 label="Contexte clinique"><textarea id="c-contexte" rows={3} value={c.contexte} onChange={e => maj({ contexte: e.target.value })} /></Champ2>
       </fieldset>
       <fieldset><legend>Données de l'automate XN</legend>
@@ -95,7 +95,7 @@ function Formulaire({ cas, corrige: ref0, lus, nouveau }: { cas: Cas; corrige: R
         <h3>Graphiques</h3>
         <EditeurImages id="c-graphs" images={c.graphs} types={TYPES_GRAPH} set={f => setC(x => ({ ...x, graphs: f(x.graphs) }))} libelle="Ajouter des captures XN" />
       </fieldset>
-      <fieldset><legend>Corrigé</legend><p className="doux">Affiché au formé seulement après le rendu de sa lecture.</p>
+      <fieldset><legend>Corrigé</legend><p className="doux">Affiché à l’apprenant seulement après le rendu de sa lecture.</p>
         <Champ2 label="Diagnostic"><input id="r-diag" value={r.diagnostic} onChange={e => majR({ diagnostic: e.target.value })} /></Champ2>
         <div className="titre"><h3>Formule de référence (%)</h3><button type="button" className="second" onClick={() => setCompte(COMPTAGE_VIDE)}>Compter la lame maintenant</button></div>
         <div className="grille serree">
@@ -105,7 +105,7 @@ function Formulaire({ cas, corrige: ref0, lus, nouveau }: { cas: Cas; corrige: R
         <p className={Math.abs(total - 100) <= 0.5 ? 'total bon' : 'total'} aria-live="polite">Total : {nb(total)} %{Math.abs(total - 100) <= 0.5 ? ' ✓' : `, il ${total < 100 ? 'manque' : 'y a en trop'} ${nb(Math.abs(100 - total))} %`}</p>
         <h3>Anomalies attendues</h3>
         <ChoixMorpho groupes={MORPHO} valeur={r.morpho} set={morpho => majR({ morpho })} />
-        <label className="case bio"><input id="r-bio" type="checkbox" checked={!!r.biologiste} onChange={e => majR({ biologiste: e.target.checked })} /><span><b>À montrer au biologiste</b><small>Cochez si cette lame doit être montrée. Le formé devra prendre la même décision.</small></span></label>
+        <label className="case bio"><input id="r-bio" type="checkbox" checked={!!r.biologiste} onChange={e => majR({ biologiste: e.target.checked })} /><span><b>À montrer au biologiste</b><small>Cochez si cette lame doit être montrée. L'apprenant devra prendre la même décision.</small></span></label>
         <Champ2 label="Conclusion de référence"><textarea id="r-conclusion" rows={4} value={r.conclusion} onChange={e => majR({ conclusion: e.target.value })} /></Champ2>
         <Champ2 label="À retenir"><textarea id="r-points" rows={3} value={r.pointsCles} onChange={e => majR({ pointsCles: e.target.value })} /></Champ2>
         <h3>Photos de la lame</h3>

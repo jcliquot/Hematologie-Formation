@@ -1,6 +1,6 @@
 -- Hématologie Formation : schéma pour Supabase (PostgreSQL + Auth).
 -- À exécuter une fois dans l'éditeur SQL d'un projet neuf.
--- Règle centrale : un formé ne peut lire un corrigé qu'après avoir rendu sa lecture.
+-- Règle centrale : un apprenant ne peut lire un corrigé qu'après avoir rendu sa lecture.
 
 create table public.profils (
   id uuid primary key references auth.users on delete restrict,
@@ -110,7 +110,7 @@ create policy commencer on public.lectures for insert to authenticated
 create policy modifier on public.lectures for update to authenticated
   using (public.est_actif() and user_id = auth.uid() and statut = 'en_cours')
   with check (user_id = auth.uid() and statut = 'en_cours' and rendu is null and corrige is null and avis is null);
--- Le formé ne peut écrire que le contenu de sa lecture ; ni la date de début, ni le cas.
+-- L'apprenant ne peut écrire que le contenu de sa lecture ; ni la date de début, ni le cas.
 revoke insert, update, delete on public.lectures from authenticated, anon;
 grant insert (cas_id, user_id) on public.lectures to authenticated;
 grant update (comptes, nrbc, morpho, conclusion, biologiste) on public.lectures to authenticated;

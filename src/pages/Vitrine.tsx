@@ -42,7 +42,7 @@ export function Vitrine({ entrer }: { entrer: (u: User) => void }) {
               <button disabled={attente}>Entrer</button>
               <div className="demo"><p>Version de démonstration, accès directs :</p>
                 <button type="button" className="second" disabled={attente} onClick={() => connecter('admin', 'demo')}>Administrateur</button>
-                <button type="button" className="second" disabled={attente} onClick={() => connecter('camille', 'demo')}>Formé</button></div>
+                <button type="button" className="second" disabled={attente} onClick={() => connecter('camille', 'demo')}>Apprenant</button></div>
             </form>
           </div>
           <Champ />

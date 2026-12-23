@@ -24,7 +24,7 @@ export interface Img { id: string; type: string; legende: string; src: string }
 export type Formule = Partial<Record<CelId, number>>
 export type Nfs = Partial<Record<ParamId, number>>
 
-/** Partie du cas visible par le formé avant la correction. */
+/** Partie du cas visible par l’apprenant avant la correction. */
 export interface Cas {
   id: string
   /** Numéro inscrit sur la lame physique. Unique. */
@@ -44,7 +44,7 @@ export interface Cas {
   majLe: string
 }
 
-/** Correction : jamais transmise au formé avant qu'il ait rendu sa lecture. */
+/** Correction : jamais transmise à l’apprenant avant qu'il ait rendu sa lecture. */
 export interface Corrige {
   diagnostic: string
   /** Pourcentages, total 100. */
@@ -70,7 +70,7 @@ export interface Lecture {
   nrbc: number
   morpho: string[]
   conclusion: string
-  /** Le formé estime que la lame est à montrer au biologiste. */
+  /** L'apprenant estime que la lame est à montrer au biologiste. */
   biologiste?: boolean
   debut: string
   rendu?: string

@@ -41,7 +41,7 @@ export function PageCas({ id, user }: { id: string; user: User }) {
     <>{tete}
       {!!faites.length && <section><h2>{estAdmin ? 'Lectures rendues' : 'Mes lectures de cette lame'}</h2><ul className="liste">{faites.map(l => { const u = v.users.find(x => x.id === l.userId); return <li key={l.id}><a href={`#lecture-${l.id}`}><span><b>{u ? `${u.prenom} ${u.nom}` : date(l.rendu)}</b><small>{u && date(l.rendu) + ' · '}{libelleEcarts(resultatDe(l)!.nbEcarts)}</small></span><Statut l={l} /></a></li> })}</ul></section>}
       <Dossier cas={cas} normes={normes} />
-      {ref && <section className="corrige"><h2>Corrigé, invisible pour les formés avant leur rendu</h2>
+      {ref && <section className="corrige"><h2>Corrigé, invisible pour les apprenants avant leur rendu</h2>
         <h3>{ref.diagnostic || 'Diagnostic non renseigné'}</h3>
         <p>{CELLULES.filter(c => ref.formule[c.id]).map(c => `${c.nom} ${nb(ref.formule[c.id]!)} %`).join(', ') || 'Formule non renseignée'}{ref.nrbc ? `. Érythroblastes ${nb(ref.nrbc)} pour 100 leucocytes` : ''}.</p>
         {!!ref.morpho.length && <ul className="puces">{ref.morpho.map(m => <li key={m}>{nomMorpho(m)}</li>)}</ul>}

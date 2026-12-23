@@ -25,7 +25,7 @@ async function poserMdp(id: string, mdp: string) {
   await ecrire<Secret>('secrets', { id, sel, hash: await hacher(mdp, sel) })
 }
 
-// ---------- Session (propre à l'onglet : admin et formé peuvent être ouverts côte à côte) ----------
+// ---------- Session (propre à l'onglet : admin et apprenant peuvent être ouverts côte à côte) ----------
 let courant: User | null = null
 const CLE = 'hf-session'
 const session = {
@@ -95,7 +95,7 @@ export const repo = {
     // Un cas archivé reste consultable par ceux qui l'ont travaillé.
     return (await repo.lectures()).some(l => l.casId === id) ? c : undefined
   },
-  /** Le corrigé n'est accessible au formé qu'après avoir rendu une lecture du cas. */
+  /** Le corrigé n'est accessible à l’apprenant qu'après avoir rendu une lecture du cas. */
   async reference(casId: string): Promise<Reference | undefined> {
     const u = connecte()
     if (u.role !== 'admin' && !(await repo.lectures()).some(l => l.casId === casId && l.statut === 'rendu')) return undefined

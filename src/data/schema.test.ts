@@ -27,12 +27,12 @@ beforeAll(async () => {
 }, 30_000)
 
 describe("règles d'accès Supabase", () => {
-  it('cache le corrigé et les brouillons au formé', async () => {
+  it('cache le corrigé et les brouillons à l’apprenant', async () => {
     expect(await comme(F, 'select * from corriges')).toEqual([])
     expect((await comme(F, 'select id from cas')).map(c => c.id)).toEqual([C])
     expect(await comme(A, 'select * from corriges')).toHaveLength(2)
   })
-  it('refuse les écritures interdites au formé', async () => {
+  it('refuse les écritures interdites à l’apprenant', async () => {
     await expect(comme(F, `insert into cas (lame, titre, niveau, sexe, age) values ('x','x','Débutant','F',1)`)).rejects.toThrow()
     expect(await comme(F, `update profils set role = 'admin' where id = '${F}' returning id`)).toEqual([])
     await expect(comme(F, `insert into lectures (cas_id, statut) values ('${C}', 'rendu')`)).rejects.toThrow()

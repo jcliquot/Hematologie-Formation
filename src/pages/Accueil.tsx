@@ -27,7 +27,7 @@ export function AccueilAdmin() {
     <>
       <div className="titre"><h1>{aRelire.length ? `${aRelire.length} lecture${aRelire.length > 1 ? 's attendent' : ' attend'} votre avis` : 'Toutes les lectures sont relues'}</h1><a className="bouton" href="#cas-nouveau">Créer un cas</a></div>
       <dl className="chiffres">
-        <div><dt>Formés actifs</dt><dd>{formes.length}</dd></div><div><dt>Cas publiés</dt><dd>{publies.length}</dd></div>
+        <div><dt>Apprenants actifs</dt><dd>{formes.length}</dd></div><div><dt>Cas publiés</dt><dd>{publies.length}</dd></div>
         <div><dt>Lectures sur 30 jours</dt><dd>{recent}</dd></div><div><dt>Lectures validées</dt><dd>{faites.filter(validee).length}<small> / {faites.length}</small></dd></div>
       </dl>
       <div className="deux">
@@ -38,16 +38,16 @@ export function AccueilAdmin() {
         </section>
         <section><h2>Cellules les plus mal reconnues</h2><Ecarts lectures={faites} /></section>
       </div>
-      <section><div className="titre"><h2>Progression des formés</h2><Exporter nom="resultats-formation.csv" libelle="Exporter les résultats (CSV)" contenu={() => exportCsv(v.users, v.cas, v.lectures)} /></div>
-        <table className="tableau"><thead><tr><th>Formé</th><th>Groupe</th><th>Cas validés</th><th>À relire</th><th>Erreurs critiques</th><th>Dernière lecture</th></tr></thead><tbody>
+      <section><div className="titre"><h2>Progression des apprenants</h2><Exporter nom="resultats-formation.csv" libelle="Exporter les résultats (CSV)" contenu={() => exportCsv(v.users, v.cas, v.lectures)} /></div>
+        <table className="tableau"><thead><tr><th>Apprenant</th><th>Groupe</th><th>Cas validés</th><th>À relire</th><th>Erreurs critiques</th><th>Dernière lecture</th></tr></thead><tbody>
           {formes.map(u => {
             const l = faites.filter(x => x.userId === u.id)
             const ok = publies.filter(c => l.some(x => x.casId === c.id && validee(x))).length
-            return <tr key={u.id}><td data-l="Formé"><a href={`#formes-${u.id}`}>{u.prenom} {u.nom}</a></td><td data-l="Groupe">{u.groupe || '–'}</td>
+            return <tr key={u.id}><td data-l="Apprenant"><a href={`#formes-${u.id}`}>{u.prenom} {u.nom}</a></td><td data-l="Groupe">{u.groupe || '–'}</td>
               <td data-l="Cas validés"><div className="avance"><Barre v={ok} max={publies.length} nom="Cas validés" />{ok}/{publies.length}</div></td>
               <td data-l="À relire">{l.filter(x => !x.avis).length}</td><td data-l="Erreurs critiques">{l.filter(x => resultatDe(x)?.critiques.length).length}</td><td data-l="Dernière lecture">{l[0] ? date(l[0].rendu) : 'Aucune'}</td></tr>
           })}</tbody></table>
-        {!formes.length && <p className="doux">Aucun formé. <a href="#formes">Créer un premier compte</a></p>}
+        {!formes.length && <p className="doux">Aucun apprenant. <a href="#formes">Créer un premier compte</a></p>}
       </section>
     </>
   )

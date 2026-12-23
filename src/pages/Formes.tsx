@@ -28,7 +28,7 @@ function EditeurUser({ depart, nouveau, groupes, fermer }: { depart: User; nouve
     <form onSubmit={async e => { e.preventDefault(); if (await essayer(() => repo.enregistrerUser(u, mdp || undefined), 'Compte enregistré.')) fermer(true) }}>
       <div className="grille"><Champ2 label="Prénom"><input id="u-prenom" required value={u.prenom} onChange={e => maj({ prenom: e.target.value })} /></Champ2><Champ2 label="Nom"><input id="u-nom" required value={u.nom} onChange={e => maj({ nom: e.target.value })} /></Champ2>
         <Champ2 label="Identifiant ou e-mail"><input id="u-email" required autoCapitalize="none" value={u.email} onChange={e => maj({ email: e.target.value })} /></Champ2>
-        <Champ2 label="Rôle"><select id="u-role" value={u.role} onChange={e => maj({ role: e.target.value as User['role'] })}><option value="forme">Formé</option><option value="admin">Administrateur</option></select></Champ2>
+        <Champ2 label="Rôle"><select id="u-role" value={u.role} onChange={e => maj({ role: e.target.value as User['role'] })}><option value="forme">Apprenant</option><option value="admin">Administrateur</option></select></Champ2>
         <Champ2 label="Profil"><select id="u-profil" value={u.profil} onChange={e => maj({ profil: e.target.value })}>{PROFILS.map(p => <option key={p}>{p}</option>)}</select></Champ2>
         <Champ2 label="Groupe"><input id="u-groupe" list="groupes" value={u.groupe} onChange={e => maj({ groupe: e.target.value.trimStart() })} /><datalist id="groupes">{groupes.map(g => <option key={g} value={g} />)}</datalist></Champ2></div>
       <Champ2 label={nouveau ? 'Mot de passe provisoire' : 'Nouveau mot de passe (laisser vide pour ne rien changer)'} aide="À transmettre à la personne, qui pourra le changer dans son compte"><input id="u-mdp" minLength={8} required={nouveau} autoComplete="off" value={mdp} onChange={e => setMdp(e.target.value)} /></Champ2>
@@ -45,7 +45,7 @@ export function Formes() {
   const groupes = [...new Set(v.users.map(u => u.groupe).filter(Boolean))]
   const l = v.users.filter(u => `${u.prenom} ${u.nom} ${u.groupe} ${u.profil}`.toLowerCase().includes(q.toLowerCase()))
   return <>
-    <div className="titre"><h1>Formés et comptes</h1><button onClick={() => setEdit({ nouveau: true, u: { id: uid(), prenom: '', nom: '', email: '', role: 'forme', profil: PROFILS[0], groupe: '', actif: true, creeLe: new Date().toISOString() } })}>Créer un compte</button></div>
+    <div className="titre"><h1>Apprenants et comptes</h1><button onClick={() => setEdit({ nouveau: true, u: { id: uid(), prenom: '', nom: '', email: '', role: 'forme', profil: PROFILS[0], groupe: '', actif: true, creeLe: new Date().toISOString() } })}>Créer un compte</button></div>
     <div className="filtres"><Champ2 label="Nom, groupe ou profil"><input id="q-formes" type="search" value={q} onChange={e => setQ(e.target.value)} /></Champ2></div>
     <table className="tableau"><thead><tr><th>Nom</th><th>Profil</th><th>Groupe</th><th>Lectures</th><th>État</th><th></th></tr></thead><tbody>{l.map(u => <tr key={u.id}>
       <td data-l="Nom">{u.role === 'forme' ? <a href={`#formes-${u.id}`}>{u.prenom} {u.nom}</a> : `${u.prenom} ${u.nom}`}</td><td data-l="Profil">{u.role === 'admin' ? 'Administrateur' : u.profil}</td><td data-l="Groupe">{u.groupe || '–'}</td><td data-l="Lectures">{rendues(v.lectures).filter(x => x.userId === u.id).length}</td>
@@ -64,7 +64,7 @@ export function FicheForme({ id }: { id: string }) {
   const faites = rendues(v.lectures), chrono = faites.toReversed().slice(-20)
   const cas = (c: string) => v.cas.find(x => x.id === c)
   return <>
-    <p className="fil"><a href="#formes">Tous les formés</a></p>
+    <p className="fil"><a href="#formes">Tous les apprenants</a></p>
     <div className="titre"><div><h1>{v.u.prenom} {v.u.nom}</h1><p>{v.u.profil}{v.u.groupe && ` · ${v.u.groupe}`}</p></div>{!!faites.length && <Exporter nom={`resultats-${v.u.nom.toLowerCase()}.csv`} libelle="Exporter ses résultats (CSV)" contenu={() => exportCsv(v.users, v.cas, v.lectures)} />}</div>
     <dl className="chiffres"><div><dt>Lectures rendues</dt><dd>{faites.length}</dd></div><div><dt>Lectures validées</dt><dd>{faites.filter(validee).length}</dd></div><div><dt>Erreurs critiques</dt><dd>{faites.filter(l => resultatDe(l)?.critiques.length).length}</dd></div></dl>
     {faites.length ? <>
