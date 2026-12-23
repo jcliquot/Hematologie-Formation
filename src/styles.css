@@ -96,3 +96,5 @@ i.zone { position: absolute; top: 7px; height: 12px; background: var(--zone); bo
 .entete nav a { flex: none } .onglets button { flex: none } .onglets button:focus-visible, .entete nav a:focus-visible { outline-offset: -3px } .lame { white-space: nowrap; flex-wrap: wrap } .lame small { white-space: normal }
 @media (max-width: 600px) { .champ { width: 108%; margin: 0 0 -60px } .qui { font-size: 15px } .marque { font-size: 16px } .entete { padding-inline: 14px } }
 .bio { background: var(--rose); padding: 14px 16px; border-radius: 10px; margin: 8px 0 20px } .bio span { display: grid } .decision { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center }
+.face-xn { grid-column: 1 / -1; background: var(--rose); padding: 20px 24px; border-radius: 12px; margin: 0 } .face-xn td { border-color: var(--rose2) } .face-xn td:not(:first-child) { white-space: nowrap } .face-xn p { margin: 12px 0 0 }
+@media (max-width: 600px) { .face-xn { padding: 16px 12px } .face-xn td, .face-xn th { padding-inline: 4px; font-size: 14px } .face-xn td:first-child small { display: block } }

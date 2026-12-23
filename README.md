@@ -36,6 +36,7 @@ Il n'y a pas de note. Le formé voit ses écarts, et seul l'avis de l'administra
 - **Érythroblastes** : comptés hors formule, pour 100 leucocytes, avec une tolérance de Poisson.
 - **Morphologie** : anomalies reconnues, manquées et signalées à tort.
 - **À montrer au biologiste** : la décision du formé est comparée à celle du corrigé. Une différence compte comme un écart.
+- **Comparaison avec l'XN** : affichée à la fin du comptage, à titre indicatif. NEUT regroupe neutrophiles et granulocytes immatures, comme sur l'automate (`src/domain/comparaisonXn.ts`).
 - **Erreur critique** : blastes, promyélocytes ou cellules lymphoïdes anormales manqués ou comptés à tort. Elle est signalée en tête de correction et dans les lectures à relire.
 - La conclusion n'est pas notée automatiquement.
 

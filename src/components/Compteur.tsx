@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CELLULES, EBL, TOUTES, totalFormule, touchesDe, type CelId } from '../domain/cellules'
-import type { Formule } from '../domain/types'
+import { comparerXn } from '../domain/comparaisonXn'
+import type { Formule, Nfs } from '../domain/types'
 import { Cellule } from './Cellule'
 import { nb } from './ui'
 
@@ -21,8 +22,24 @@ function bip(freq: number, ms: number) {
   } catch { /* son indisponible */ }
 }
 
-export function Compteur({ valeur, set, cible, gb, perso }: {
-  valeur: Comptage; set: (c: Comptage) => void; cible: number; gb?: number; perso?: Record<string, string>
+const signe = (d: number) => (Math.abs(d) < 0.05 ? '0' : (d > 0 ? '+' : '−') + nb(Math.abs(d)))
+function FaceXn({ c, xn }: { c: Comptage; xn: Nfs }) {
+  const { lignes, formuleXn, sansEquivalent } = comparerXn(c.comptes, c.nrbc, xn)
+  return (
+    <section className="face-xn">
+      <h2>Votre comptage face à l'XN</h2>
+      {!formuleXn && <p>L'automate n'a pas rendu de formule leucocytaire pour ce cas{lignes.length ? '. Seules les valeurs ci-dessous sont comparables.' : '.'}</p>}
+      {!!lignes.length && <table><thead><tr><th>Paramètre XN</th><th>Microscope</th><th>XN</th><th>Différence</th></tr></thead><tbody>
+        {lignes.map(l => <tr key={l.nom}><td><b>{l.nom}</b> <small>{l.detail}</small></td><td>{nb(l.lu)} <small>{l.unite}</small></td><td>{nb(l.xn)} <small>{l.unite}</small></td><td>{signe(l.lu - l.xn)}</td></tr>)}
+      </tbody></table>}
+      {!!sansEquivalent.length && <p>Comptés au microscope, sans équivalent dans la formule XN : {sansEquivalent.map(id => `${TOUTES.find(t => t.id === id)!.nom.toLowerCase()} (${c.comptes[id]})`).join(', ')}.</p>}
+      <p className="doux">Une différence n'est pas forcément une erreur : elle peut venir du nombre de cellules comptées ou d'une limite de l'automate.</p>
+    </section>
+  )
+}
+
+export function Compteur({ valeur, set, cible, gb, xn, perso }: {
+  valeur: Comptage; set: (c: Comptage) => void; cible: number; gb?: number; xn?: Nfs; perso?: Record<string, string>
 }) {
   const total = totalFormule(valeur.comptes)
   const [limite, setLimite] = useState(() => Math.max(cible, Math.ceil(total / 100) * 100))
@@ -78,7 +95,7 @@ export function Compteur({ valeur, set, cible, gb, perso }: {
       <div className="cadran">
         <p className="grand"><b>{total}</b><span> / {limite}</span></p>
         <div className="barre"><i style={{ width: `${Math.min(100, (total / limite) * 100)}%` }} /></div>
-        <p className="doux" aria-live="polite">{fini ? 'Comptage terminé.' : dernier ? `Dernière cellule : ${TOUTES.find(c => c.id === dernier)?.nom}` : 'Tapez une touche ou cliquez une cellule. Retour arrière pour annuler.'}</p>
+        <p className="doux" aria-live="polite">{fini ? (xn ? "Comptage terminé. Comparaison avec l'XN sous les cellules." : 'Comptage terminé.') : dernier ? `Dernière cellule : ${TOUTES.find(c => c.id === dernier)?.nom}` : 'Tapez une touche ou cliquez une cellule. Retour arrière pour annuler.'}</p>
         <div className="actions">
           {fini && <button type="button" className="second" onClick={() => setLimite(limite + 100)}>Continuer jusqu'à {limite + 100}</button>}
           <button type="button" className="second" onClick={annuler} disabled={!nHisto}>Annuler la dernière</button>
@@ -102,6 +119,7 @@ export function Compteur({ valeur, set, cible, gb, perso }: {
           )
         })}
       </div>
+      {fini && xn && <FaceXn c={valeur} xn={xn} />}
     </section>
   )
 }

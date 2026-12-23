@@ -117,7 +117,7 @@ function Formulaire({ cas, corrige: ref0, lus, nouveau }: { cas: Cas; corrige: R
         {c.statut === 'publie' ? <><button type="button" onClick={() => enregistrer('publie')}>Enregistrer</button><button type="button" className="second" onClick={() => enregistrer('brouillon')}>Repasser en brouillon</button></>
           : <><button type="button" onClick={() => enregistrer('publie')}>Publier le cas</button><button type="button" className="second" onClick={() => enregistrer(c.statut)}>{c.statut === 'archive' ? 'Enregistrer' : 'Enregistrer le brouillon'}</button></>}
       </div>
-      {compte && <Dialogue large titre="Compter la formule de référence" fermer={() => setCompte(null)}><Compteur valeur={compte} set={setCompteur} cible={200} gb={c.nfs.gb} perso={repo.moi()?.touches} /><div className="actions"><button type="button" disabled={!totalFormule(compte.comptes)} onClick={utiliser}>Utiliser ce comptage</button></div></Dialogue>}
+      {compte && <Dialogue large titre="Compter la formule de référence" fermer={() => setCompte(null)}><Compteur valeur={compte} set={setCompteur} cible={200} gb={c.nfs.gb} xn={c.nfs} perso={repo.moi()?.touches} /><div className="actions"><button type="button" disabled={!totalFormule(compte.comptes)} onClick={utiliser}>Utiliser ce comptage</button></div></Dialogue>}
     </form>
   )
 }
