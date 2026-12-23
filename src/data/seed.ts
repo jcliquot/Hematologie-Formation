@@ -2,7 +2,7 @@
 import { CELLULES, totalFormule } from '../domain/cellules'
 import type { Cas, Corrige, Fiche, Formule, Img, Lecture, Parcours, Reference, User } from '../domain/types'
 import { alea, histogramme, wdf } from './scatter'
-import { ecrire } from './store'
+import { ecrire, un } from './store'
 
 const jours = (n: number, h = 10) => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, 12 + (n % 40), 0, 0); return d.toISOString() }
 const img = (id: string, type: string, legende: string, src: string): Img => ({ id, type, legende, src })
@@ -80,6 +80,17 @@ const DEFS: Def[] = [
      conclusion: 'Nombreux agrégats plaquettaires en franges et en bout de frottis. Numération plaquettaire non rendue : contrôle sur tube citraté.', pointsCles: "Toujours regarder le frottis avant de rendre une thrombopénie inattendue." }],
 ]
 
+/** Cas de démo dont la lame est à montrer au biologiste. */
+const A_MONTRER = ['c2', 'c3', 'c4', 'c5', 'c6']
+for (const [c, r] of DEFS) r.biologiste = A_MONTRER.includes(c.id)
+/** Complète les cas de démo enregistrés avant l'ajout de cette question. */
+export async function completerBiologiste() {
+  for (const [c, d] of DEFS) {
+    const r = await un<Reference>('references', c.id)
+    if (r && r.biologiste === undefined) await ecrire('references', { ...r, biologiste: d.biologiste })
+  }
+}
+
 /** Tirage d'une lecture plausible à partir du corrigé. */
 function tirage(r: () => number, ref: Corrige, n: number, erreur: number): Formule {
   const cumul: [string, number][] = []
@@ -147,6 +158,7 @@ export async function semer(poserMdp: (id: string, mdp: string) => Promise<void>
     await ecrire<Lecture>('lectures', {
       id: `l${i}`, casId, userId, statut: 'rendu', comptes: tirage(r, ref, c.cible, err), nrbc: ref.nrbc ? Math.round((ref.nrbc * c.cible) / 100) : 0,
       morpho: [...ref.morpho.slice(0, ref.morpho.length - oublis), ...faux], conclusion: oublis ? 'Formule vérifiée. Aspect à confronter à la clinique.' : ref.conclusion.split('. ')[0] + '.',
+      biologiste: err >= 0.5 ? !ref.biologiste : ref.biologiste,
       debut: new Date(+new Date(rendu) - (14 + i) * 60_000).toISOString(), rendu, corrige: ref,
       ...(verdict && { avis: { verdict, commentaire: commentaire!, par: 'Responsable Formation', le: jours(d - 1, 15) }, avisLu: verdict === 'valide' }),
     })

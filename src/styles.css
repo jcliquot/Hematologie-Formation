@@ -95,3 +95,4 @@ i.zone { position: absolute; top: 7px; height: 12px; background: var(--zone); bo
 @media print { body * { visibility: hidden } .attestation, .attestation * { visibility: visible } dialog { position: absolute; inset: 0; width: 100%; max-width: none; max-height: none } dialog > header, dialog .actions { display: none } .attestation { break-inside: avoid } }
 .entete nav a { flex: none } .onglets button { flex: none } .onglets button:focus-visible, .entete nav a:focus-visible { outline-offset: -3px } .lame { white-space: nowrap; flex-wrap: wrap } .lame small { white-space: normal }
 @media (max-width: 600px) { .champ { width: 108%; margin: 0 0 -60px } .qui { font-size: 15px } .marque { font-size: 16px } .entete { padding-inline: 14px } }
+.bio { background: var(--rose); padding: 14px 16px; border-radius: 10px; margin: 8px 0 20px } .bio span { display: grid } .decision { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center }

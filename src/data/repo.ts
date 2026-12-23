@@ -8,7 +8,7 @@
 import type { Attestation, Avis, Cas, Fiche, Lecture, Normes, Parcours, Reference, User } from '../domain/types'
 import { NORMES_DEFAUT } from '../domain/xn'
 import { COLLECTIONS, ecrire, retirer, tous, un, vider, type Collection } from './store'
-import { semer } from './seed'
+import { completerBiologiste, semer } from './seed'
 
 export const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')
 const maintenant = () => new Date().toISOString()
@@ -41,7 +41,7 @@ export const initialiser = () => (pret ??= (async () => {
     await vider()
     await semer(poserMdp)
     await ecrire('meta', { id: 'init' })
-  }
+  } else await completerBiologiste()
   const id = session.lire()
   const u = id ? await un<User>('users', id) : undefined
   courant = u?.actif ? u : null
@@ -107,7 +107,7 @@ export const repo = {
     if ((await tous<Cas>('cas')).some(x => x.id !== c.id && x.lame.toLowerCase() === lame.toLowerCase()))
       throw new Error(`La lame « ${lame} » est déjà associée à un autre cas.`)
     // Le corrigé d'abord : un cas publié ne doit jamais exister sans lui.
-    await ecrire('references', { ...r, id: c.id })
+    await ecrire('references', { ...r, id: c.id, biologiste: !!r.biologiste })
     await ecrire('cas', { ...c, lame, majLe: maintenant() })
   },
   async supprimerCas(id: string) {

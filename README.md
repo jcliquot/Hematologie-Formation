@@ -35,6 +35,7 @@ Il n'y a pas de note. Le formé voit ses écarts, et seul l'avis de l'administra
 - **Formule** : une cellule est conforme si son pourcentage est dans l'intervalle de confiance à 95 % (Clopper-Pearson, principe des tables de Rümke) autour de la référence, selon le nombre de cellules comptées. La référence est considérée comme exacte.
 - **Érythroblastes** : comptés hors formule, pour 100 leucocytes, avec une tolérance de Poisson.
 - **Morphologie** : anomalies reconnues, manquées et signalées à tort.
+- **À montrer au biologiste** : la décision du formé est comparée à celle du corrigé. Une différence compte comme un écart.
 - **Erreur critique** : blastes, promyélocytes ou cellules lymphoïdes anormales manqués ou comptés à tort. Elle est signalée en tête de correction et dans les lectures à relire.
 - La conclusion n'est pas notée automatiquement.
 

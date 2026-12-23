@@ -46,5 +46,13 @@ describe('correction', () => {
     expect(validee(rendu({ avis: avis('valide') }))).toBe(true)
     expect(validee(rendu({ ...conforme, avis: avis('a_refaire') }))).toBe(false)
   })
+  it('compare la décision de montrer la lame au biologiste', () => {
+    const lu = { comptes: { pnn: 60, lympho: 28, mono: 7, eo: 2, blaste: 3 }, nrbc: 0, morpho: ['auer', 'blastose'] }
+    const attendu = { ...ref, biologiste: true }
+    expect(corriger({ ...lu, biologiste: true }, attendu).nbEcarts).toBe(0)
+    expect(corriger(lu, attendu)).toMatchObject({ nbEcarts: 1, biologiste: { attendu: true, coche: false, ok: false } })
+    expect(corriger({ ...lu, biologiste: true }, { ...ref, biologiste: false }).biologiste!.ok).toBe(false)
+    expect(corriger(lu, ref).biologiste).toBeUndefined()
+  })
   it('compte en écart un comptage vide', () => expect(corriger({ comptes: {}, nrbc: 0, morpho: [] }, ref).lignes.every(l => !l.ok)).toBe(true))
 })

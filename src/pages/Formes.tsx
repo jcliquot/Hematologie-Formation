@@ -12,9 +12,9 @@ export function exportCsv(users: User[], cas: Cas[], lectures: Lecture[]) {
   const cel = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"` }
   const lignes = rendues(lectures).map(l => {
     const u = users.find(x => x.id === l.userId), c = cas.find(x => x.id === l.casId), r = resultatDe(l)!
-    return [u?.nom, u?.prenom, u?.profil, u?.groupe, c?.lame, c?.titre, date(l.rendu), r.n, r.lignes.filter(x => !x.ok).map(x => x.nom).join(', '), r.manquees.map(nomMorpho).join(', '), r.enTrop.map(nomMorpho).join(', '), r.critiques.map(x => `${x.nom} (${x.sens})`).join(', '), l.avis ? (validee(l) ? 'Validé' : 'À refaire') : 'En attente', l.avis?.commentaire]
+    return [u?.nom, u?.prenom, u?.profil, u?.groupe, c?.lame, c?.titre, date(l.rendu), r.n, r.lignes.filter(x => !x.ok).map(x => x.nom).join(', '), r.manquees.map(nomMorpho).join(', '), r.enTrop.map(nomMorpho).join(', '), l.biologiste ? 'oui' : 'non', r.biologiste ? (r.biologiste.attendu ? 'oui' : 'non') : '', r.critiques.map(x => `${x.nom} (${x.sens})`).join(', '), l.avis ? (validee(l) ? 'Validé' : 'À refaire') : 'En attente', l.avis?.commentaire]
   })
-  const tete = ['Nom', 'Prénom', 'Profil', 'Groupe', 'Lame', 'Cas', 'Date', 'Cellules', 'Écarts de formule', 'Anomalies manquées', 'Anomalies à tort', 'Erreurs critiques', 'Avis', 'Commentaire']
+  const tete = ['Nom', 'Prénom', 'Profil', 'Groupe', 'Lame', 'Cas', 'Date', 'Cellules', 'Écarts de formule', 'Anomalies manquées', 'Anomalies à tort', 'Montrée au biologiste', 'À montrer (attendu)', 'Erreurs critiques', 'Avis', 'Commentaire']
   return '\uFEFF' + [tete, ...lignes].map(l => l.map(cel).join(';')).join('\r\n')
 }
 

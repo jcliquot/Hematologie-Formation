@@ -21,7 +21,7 @@ export function EditionCas({ id }: { id?: string }) {
     const max = Math.max(0, ...(await repo.casListe()).map(c => Number(/^L-(\d+)$/.exec(c.lame)?.[1] ?? 0)))
     const n = uid(), t = new Date().toISOString()
     const cas: Cas = { id: n, lame: `L-${String(max + 1).padStart(3, '0')}`, titre: '', niveau: 'Débutant', sexe: 'F', age: 50, ageUnite: 'ans', contexte: '', cible: 100, nfs: {}, flags: [], graphs: [], statut: 'brouillon', creeLe: t, majLe: t }
-    const ref: Reference = { id: n, diagnostic: '', formule: {}, nrbc: 0, morpho: [], conclusion: '', pointsCles: '', photos: [] }
+    const ref: Reference = { id: n, diagnostic: '', formule: {}, nrbc: 0, morpho: [], conclusion: '', pointsCles: '', biologiste: false, photos: [] }
     return { cas, corrige: ref, lus: false }
   }, [id])
   return v ? <Formulaire {...v} nouveau={!id} /> : <Attente erreur={erreur} />
@@ -105,6 +105,7 @@ function Formulaire({ cas, corrige: ref0, lus, nouveau }: { cas: Cas; corrige: R
         <p className={Math.abs(total - 100) <= 0.5 ? 'total bon' : 'total'} aria-live="polite">Total : {nb(total)} %{Math.abs(total - 100) <= 0.5 ? ' ✓' : `, il ${total < 100 ? 'manque' : 'y a en trop'} ${nb(Math.abs(100 - total))} %`}</p>
         <h3>Anomalies attendues</h3>
         <ChoixMorpho groupes={MORPHO} valeur={r.morpho} set={morpho => majR({ morpho })} />
+        <label className="case bio"><input id="r-bio" type="checkbox" checked={!!r.biologiste} onChange={e => majR({ biologiste: e.target.checked })} /><span><b>À montrer au biologiste</b><small>Cochez si cette lame doit être montrée. Le formé devra prendre la même décision.</small></span></label>
         <Champ2 label="Conclusion de référence"><textarea id="r-conclusion" rows={4} value={r.conclusion} onChange={e => majR({ conclusion: e.target.value })} /></Champ2>
         <Champ2 label="À retenir"><textarea id="r-points" rows={3} value={r.pointsCles} onChange={e => majR({ pointsCles: e.target.value })} /></Champ2>
         <h3>Photos de la lame</h3>

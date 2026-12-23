@@ -45,6 +45,7 @@ export function PageCas({ id, user }: { id: string; user: User }) {
         <h3>{ref.diagnostic || 'Diagnostic non renseigné'}</h3>
         <p>{CELLULES.filter(c => ref.formule[c.id]).map(c => `${c.nom} ${nb(ref.formule[c.id]!)} %`).join(', ') || 'Formule non renseignée'}{ref.nrbc ? `. Érythroblastes ${nb(ref.nrbc)} pour 100 leucocytes` : ''}.</p>
         {!!ref.morpho.length && <ul className="puces">{ref.morpho.map(m => <li key={m}>{nomMorpho(m)}</li>)}</ul>}
+        <p><b>{ref.biologiste ? 'À montrer au biologiste.' : 'Pas nécessaire de montrer au biologiste.'}</b></p>
         <p className="texte">{ref.conclusion}</p>{ref.pointsCles && <p className="texte"><b>À retenir.</b> {ref.pointsCles}</p>}<Galerie images={ref.photos} /></section>}
     </>
   )
@@ -69,7 +70,7 @@ function Lire({ cas, normes, depart, user }: { cas: Cas; normes: Normes; depart:
   const total = totalFormule(l.comptes)
   const rendre = async () => {
     const manque = [total < cas.cible && `vous avez compté ${total} cellules sur ${cas.cible}`, !l.conclusion.trim() && 'la conclusion est vide'].filter(Boolean).join(' et ')
-    if (!(await confirmer({ titre: 'Rendre cette lecture ?', texte: (manque ? `Attention : ${manque}. ` : '') + 'Vous ne pourrez plus la modifier, et le corrigé s’affichera.', ok: 'Rendre la lecture' }))) return
+    if (!(await confirmer({ titre: 'Rendre cette lecture ?', texte: (manque ? `Attention : ${manque}. ` : '') + `Votre décision : lame ${l.biologiste ? 'à montrer' : 'non montrée'} au biologiste. ` + 'Vous ne pourrez plus la modifier, et le corrigé s’affichera.', ok: 'Rendre la lecture' }))) return
     setEnvoi(true)
     if (await essayer(() => repo.rendre(l), 'Lecture rendue.')) aller(`lecture-${l.id}`)
     setEnvoi(false)
@@ -83,6 +84,7 @@ function Lire({ cas, normes, depart, user }: { cas: Cas; normes: Normes; depart:
         {etape === 1 && <Compteur valeur={{ comptes: l.comptes, nrbc: l.nrbc }} set={compter} cible={cas.cible} gb={cas.nfs.gb} perso={user.touches} />}
         {etape === 2 && <><p>Cochez uniquement ce que vous voyez sur la lame. Si tout est normal, ne cochez rien.</p><ChoixMorpho groupes={MORPHO} valeur={l.morpho} set={morpho => setL(x => ({ ...x, morpho }))} /></>}
         {etape === 3 && <label className="champ-f"><span>Conclusion cytologique</span><textarea id="conclusion" rows={7} value={l.conclusion} onChange={e => { const conclusion = e.target.value; setL(x => ({ ...x, conclusion })) }} placeholder="Description, hypothèse, examens à proposer, appel du clinicien si nécessaire" /><small>Le brouillon est enregistré automatiquement.</small></label>}
+        {etape === 3 && <label className="case bio"><input id="biologiste" type="checkbox" checked={!!l.biologiste} onChange={e => { const biologiste = e.target.checked; setL(x => ({ ...x, biologiste })) }} /><span><b>À montrer au biologiste</b><small>Cochez si vous montreriez cette lame avant de rendre le résultat.</small></span></label>}
       </div>
       <div className="actions pied">{etape > 0 && <button className="second" onClick={() => setEtape(etape - 1)}>{ETAPES[etape - 1]}</button>}{etape < 3 ? <button onClick={() => setEtape(etape + 1)}>Continuer : {ETAPES[etape + 1].toLowerCase()}</button> : <button onClick={rendre} disabled={envoi || !total}>Rendre la lecture</button>}{etape === 3 && !total && <span className="doux">Comptez au moins une cellule avant de rendre.</span>}</div>
     </>

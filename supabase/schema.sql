@@ -25,6 +25,7 @@ create table public.corriges (
   cas_id uuid primary key references public.cas on delete cascade,
   diagnostic text not null default '', formule jsonb not null default '{}', nrbc numeric not null default 0,
   morpho jsonb not null default '[]', conclusion text not null default '', points_cles text not null default '',
+  biologiste boolean not null default false, -- lame à montrer au biologiste
   photos jsonb not null default '[]'
 );
 create table public.lectures (
@@ -34,6 +35,7 @@ create table public.lectures (
   statut text not null default 'en_cours' check (statut in ('en_cours', 'rendu')),
   comptes jsonb not null default '{}', nrbc int not null default 0 check (nrbc >= 0),
   morpho jsonb not null default '[]', conclusion text not null default '',
+  biologiste boolean not null default false,
   debut timestamptz not null default now(), rendu timestamptz,
   corrige jsonb, avis jsonb, avis_lu boolean not null default false
 );
@@ -111,7 +113,7 @@ create policy modifier on public.lectures for update to authenticated
 -- Le formé ne peut écrire que le contenu de sa lecture ; ni la date de début, ni le cas.
 revoke insert, update, delete on public.lectures from authenticated, anon;
 grant insert (cas_id, user_id) on public.lectures to authenticated;
-grant update (comptes, nrbc, morpho, conclusion) on public.lectures to authenticated;
+grant update (comptes, nrbc, morpho, conclusion, biologiste) on public.lectures to authenticated;
 
 -- ---------- Actions ----------
 create function public.rendre_lecture(l uuid) returns public.lectures language plpgsql security definer set search_path = '' as $$

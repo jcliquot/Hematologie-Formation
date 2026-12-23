@@ -63,13 +63,15 @@ export interface Resultat {
   trouvees: string[]
   manquees: string[]
   enTrop: string[]
-  /** Écarts de formule, anomalies manquées et anomalies signalées à tort. Indicatif : ce n'est pas une note. */
+  /** Absent si le corrigé ne se prononce pas. */
+  biologiste?: { attendu: boolean; coche: boolean; ok: boolean }
+  /** Écarts de formule, décision « à montrer au biologiste », anomalies manquées et anomalies signalées à tort. Indicatif : ce n'est pas une note. */
   nbEcarts: number
   /** Cellules critiques manquées ou signalées à tort. */
   critiques: { id: string; nom: string; sens: 'manquée' | 'à tort' }[]
 }
 
-export function corriger(l: Pick<Lecture, 'comptes' | 'nrbc' | 'morpho'>, ref: Pick<Corrige, 'formule' | 'nrbc' | 'morpho'>): Resultat {
+export function corriger(l: Pick<Lecture, 'comptes' | 'nrbc' | 'morpho' | 'biologiste'>, ref: Pick<Corrige, 'formule' | 'nrbc' | 'morpho' | 'biologiste'>): Resultat {
   const n = totalFormule(l.comptes)
   const lignes: Ligne[] = []
   const critiques: Resultat['critiques'] = []
@@ -92,8 +94,10 @@ export function corriger(l: Pick<Lecture, 'comptes' | 'nrbc' | 'morpho'>, ref: P
   const trouvees = ref.morpho.filter(m => l.morpho.includes(m))
   const manquees = ref.morpho.filter(m => !l.morpho.includes(m))
   const enTrop = l.morpho.filter(m => !ref.morpho.includes(m))
-  const nbEcarts = lignes.filter(x => !x.ok).length + manquees.length + enTrop.length
-  return { n, lignes, trouvees, manquees, enTrop, nbEcarts, critiques }
+  const coche = !!l.biologiste
+  const biologiste = ref.biologiste === undefined ? undefined : { attendu: ref.biologiste, coche, ok: ref.biologiste === coche }
+  const nbEcarts = lignes.filter(x => !x.ok).length + manquees.length + enTrop.length + (biologiste && !biologiste.ok ? 1 : 0)
+  return { n, lignes, trouvees, manquees, enTrop, biologiste, nbEcarts, critiques }
 }
 
 export const resultatDe = (l: Lecture) => (l.corrige ? corriger(l, l.corrige) : undefined)

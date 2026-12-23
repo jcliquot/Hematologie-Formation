@@ -54,6 +54,8 @@ export interface Corrige {
   morpho: string[]
   conclusion: string
   pointsCles: string
+  /** La lame doit-elle être montrée au biologiste ? Absent des corrigés antérieurs à cette question. */
+  biologiste?: boolean
 }
 export interface Reference extends Corrige { id: string; photos: Img[] }
 
@@ -68,6 +70,8 @@ export interface Lecture {
   nrbc: number
   morpho: string[]
   conclusion: string
+  /** Le formé estime que la lame est à montrer au biologiste. */
+  biologiste?: boolean
   debut: string
   rendu?: string
   /** Copie du corrigé au moment du rendu : modifier un cas ne change pas les notes passées. */

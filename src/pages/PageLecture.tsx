@@ -26,12 +26,14 @@ export function PageLecture({ id, user }: { id: string; user: User }) {
       <p className="fil"><a href={`#cas-${l.casId}`}>{cas ? `Lame ${cas.lame} · ${cas.titre}` : 'Cas'}</a></p>
       <section className="bilan">
         <div><h1>{c.diagnostic || 'Correction'}</h1><p>{estAdmin && auteur && <><a href={`#formes-${auteur.id}`}>{auteur.prenom} {auteur.nom}</a> · </>}{date(l.rendu)}{duree(l) && ` · ${duree(l)}`} · {r.n} cellules{v.n > 1 && ` · relecture n° ${v.n - 1}, corrigé déjà vu`}</p>
-          <p><Statut l={l} /> <small>Formule : {libelleEcarts(r.lignes.filter(x => !x.ok).length)} · morphologie : {libelleEcarts(r.manquees.length + r.enTrop.length)}</small></p></div>
+          <p><Statut l={l} /> <small>Formule : {libelleEcarts(r.lignes.filter(x => !x.ok).length)} · morphologie : {libelleEcarts(r.manquees.length + r.enTrop.length)}{r.biologiste && ` · biologiste : ${r.biologiste.ok ? 'conforme' : 'écart'}`}</small></p></div>
       </section>
       {!!r.critiques.length && <p className="alerte" role="alert"><b>Erreur critique.</b> {r.critiques.map(x => x.sens === 'manquée' ? `${x.nom} présents sur la lame et non comptés` : `${x.nom} comptés alors que la référence n'en contient pas`).join('. ')}. À reprendre avec le responsable de formation.</p>}
       {l.avis && <section className="avis"><h2>Avis de {l.avis.par}, {date(l.avis.le)}</h2><p className="texte">{l.avis.commentaire || 'Aucun commentaire.'}</p></section>}
       <section><h2>Formule leucocytaire</h2><FormuleComparee r={r} qui={estAdmin ? 'Lecture du formé' : 'Votre lecture'} /></section>
       <section><h2>Morphologie</h2><MorphoComparee r={r} /></section>
+      {r.biologiste && <section><h2>À montrer au biologiste</h2><p className="decision"><span className={'etat ' + (r.biologiste.ok ? 'bon' : 'mauvais')}>{r.biologiste.ok ? '✓ Conforme' : '✕ Écart'}</span>
+        {estAdmin ? 'Décision du formé' : 'Votre décision'} : {r.biologiste.coche ? 'à montrer' : 'ne pas montrer'}. Attendu : {r.biologiste.attendu ? 'à montrer' : 'pas nécessaire'}.</p></section>}
       <section className="deux"><div><h2>{estAdmin ? 'Conclusion du formé' : 'Votre conclusion'}</h2><p className="texte">{l.conclusion || 'Non renseignée.'}</p></div><div><h2>Conclusion de référence</h2><p className="texte">{c.conclusion}</p></div></section>
       {c.pointsCles && <section className="retenir"><h2>À retenir</h2><p className="texte">{c.pointsCles}</p></section>}
       {!!ref?.photos.length && <section><h2>Photos de la lame</h2><Galerie images={ref.photos} /></section>}
