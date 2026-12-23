@@ -13,11 +13,8 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  site:
+  construire:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.mise-en-ligne.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,5 +27,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  # Tâche séparée : le paquet a le temps d'être répertorié, et la relancer seule n'en crée pas un second.
+  mettre-en-ligne:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.mise-en-ligne.outputs.page_url }}
+    steps:
       - id: mise-en-ligne
         uses: actions/deploy-pages@v4
